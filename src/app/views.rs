@@ -539,9 +539,9 @@ pub(super) fn search_matches(query: &str, ws: &WorkspaceView, r: &ResourceView) 
 }
 
 /// `t` in this computer's time zone (`TZ`, else `/etc/localtime`).
-fn local(t: SystemTime) -> Option<jiff::Zoned> {
+fn local(t: SystemTime) -> Option<jiff::ZonedDateTime> {
     let t = jiff::Timestamp::try_from(t).ok()?;
-    Some(t.to_zoned(jiff::tz::TimeZone::system()))
+    Some(t.to_zoned_datetime(jiff::tz::TimeZone::system()))
 }
 
 /// "2026-10-18 14:05", local time.

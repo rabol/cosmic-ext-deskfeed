@@ -13,23 +13,12 @@ all-features = false
 [advisories]
 version = 2
 yanked = "deny"
-# Accepted "unmaintained" notices (not vulnerabilities), checked 2026-10-19.
-# None has a fix Deskfeed can make alone; look again when updating
-# libcosmic (ADR 0002). Any other advisory fails the check.
-ignore = [
-    # zbus 6 absorbed these; Deskfeed and libcosmic both use zbus 5, and
-    # moving Deskfeed alone would build two zbus versions.
-    { id = "RUSTSEC-2026-0370", reason = "zvariant: part of zbus 5, used by Deskfeed and libcosmic; follows libcosmic to zbus 6" },
-    { id = "RUSTSEC-2026-0371", reason = "zbus_names: as zvariant" },
-    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive: as zvariant" },
-    # Inside libcosmic's graphics stack (wgpu, resvg, cosmic-text).
-    { id = "RUSTSEC-2024-0436", reason = "paste: via wgpu (libcosmic's renderer)" },
-    { id = "RUSTSEC-2026-0206", reason = "rustybuzz: via resvg (libcosmic's SVG icons)" },
-    { id = "RUSTSEC-2026-0192", reason = "ttf-parser: via cosmic-text/fontdb (libcosmic's text)" },
-    # Build time only: i18n-embed's macros read our own i18n.toml with it.
-    # i18n-config 0.4.8, the newest (2025-07), still uses it.
-    { id = "RUSTSEC-2026-0374", reason = "basic-toml: via i18n-config, build time only (i18n-embed macros reading i18n.toml); no release without it" },
-]
+# No accepted advisories: every advisory fails the check. The seven
+# "unmaintained" notices accepted on 2026-10-19 (zbus 5's zvariant crates,
+# paste, rustybuzz, ttf-parser, basic-toml) were no longer reported after
+# the 2026-12-05 update, so they were removed; one that comes back fails
+# the check and is looked at again.
+ignore = []
 
 [licenses]
 version = 2

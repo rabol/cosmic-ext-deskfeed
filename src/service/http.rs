@@ -139,6 +139,11 @@ impl Http {
         Self::with_timeouts(policy, total, total)
     }
 
+    // rustls 0.23.48 deprecates ring's provider: it has no post-quantum key
+    // exchange. ring stays for now (ADR 0008 addendum 2026-12-05): moving to
+    // aws-lc-rs brings a large C library into the build and is its own
+    // decision. The connections are still TLS 1.3/1.2 with classical ECDHE.
+    #[allow(deprecated)]
     fn with_timeouts(policy: EndpointPolicy, connect: Duration, total: Duration) -> Self {
         let tls = TlsConfig::builder()
             .provider(TlsProvider::Rustls)

@@ -156,6 +156,9 @@ fn parse_doc(xml: &str) -> Result<Document<'_>, FeedError> {
     let opts = ParsingOptions {
         allow_dtd: false,
         nodes_limit: MAX_NODES,
+        // No external entities: an unresolved one is an error (roxmltree
+        // 0.21 `EntityResolver`). The feed is untrusted network data.
+        entity_resolver: None,
     };
     Document::parse_with_options(xml, opts).map_err(|e| FeedError::Xml(e.to_string()))
 }

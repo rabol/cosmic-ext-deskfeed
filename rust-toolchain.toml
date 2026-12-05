@@ -6,6 +6,6 @@
 # rust-analyzer itself isn't pinned here: editors bring their own, and CI
 # checks with a pinned release (.github/workflows/ci.yml, ADR 0025).
 [toolchain]
-channel = "1.99.1"
+channel = "1.100.1"
 components = ["rustfmt", "clippy", "rust-src"]
 profile = "minimal"

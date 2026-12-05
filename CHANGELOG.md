@@ -4,6 +4,10 @@ All notable changes are listed here. The project uses [semantic versioning](http
 
 ## [Unreleased]
 
+### Changed
+
+- Built on the current libcosmic (2026-12-03) and Rust 1.100.1, with every dependency updated. Checked on COSMIC 1.12 and FreeRDP 3.33.1.
+
 ## [0.2.0] - 2026-10-27
 
 ### Changed

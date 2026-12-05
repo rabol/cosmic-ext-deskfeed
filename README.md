@@ -35,7 +35,7 @@ Native packages only; there is no Flatpak ([ADR 0010](./docs/adr/0010-native-onl
 
 FreeRDP 3.32.2 or newer is in Fedora 43 and newer, Debian testing and unstable, openSUSE Tumbleweed and Arch Linux. Ubuntu (so Pop!_OS) and Debian 13 don't have it yet ([ADR 0030](./docs/adr/0030-release-packages.md)). `cosmic-ext-deskfeed --check` prints what it finds.
 
-To build: Rust 1.93 or newer (the minimum libcosmic declares; developed and tested with Rust 1.99) and [`just`](https://github.com/casey/just). Building the sign-in helper needs the GTK 4 and WebKitGTK 6 development files (on Arch Linux they come with the packages above).
+To build: Rust 1.93 or newer (the minimum libcosmic declares; developed and tested with Rust 1.100) and [`just`](https://github.com/casey/just). Building the sign-in helper needs the GTK 4 and WebKitGTK 6 development files (on Arch Linux they come with the packages above).
 
 See [Dependencies](#dependencies) for every library the app is built from.
 

@@ -18,19 +18,19 @@ members = ["signin", "common"]
 # Code shared with the sign-in helper (workspace crate).
 common = { package = "cosmic-ext-deskfeed-common", path = "common" }
 # Already in the dependency tree through libcosmic (ADR 0003, ADR 0008).
-base64 = "0.22"
-dirs = "6"
+base64 = "0.23"
+dirs = "7"
 ring = "0.17"
-roxmltree = "0.20"
+roxmltree = "0.21"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-getrandom = "0.3"
+getrandom = "0.4"
 # Temporary files: the offline list's atomic save, and folders in tests
 # (ADR 0003); already shipped through cosmic-config.
 tempfile = "3"
 # Local time for labels (ADR 0003); already in the tree through libcosmic,
 # which turns on the same features.
-jiff = { version = "0.2", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
+jiff = { version = "1", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
 libc = "0.2"
 # Ending the sign-in helper through a pidfd, safely (ADR 0003); already in
 # the tree through tempfile, with this feature on.
@@ -48,7 +48,8 @@ i18n-embed-fl = "0.10"
 open = "5.3.2"
 rust-embed = "8.8.0"
 tokio = { version = "1.48.0", features = ["full"] }
-# Secret Service over D-Bus (ADR 0009); already in the tree through libcosmic.
+# Secret Service over D-Bus (ADR 0009). zbus 5, as ksni and atspi use;
+# libcosmic moved to zbus 6 (ADR 0002 update, 2026-12-05).
 zbus = { version = "5", default-features = false, features = ["blocking-api"] }
 # The tray icon and its menu (ADR 0003, ADR 0017). Pinned to a reviewed
 # revision for COSMIC's activation token (`current_xdg_activation_token`),
@@ -75,7 +76,7 @@ xdgen = "0.1"
 git = "https://github.com/pop-os/libcosmic.git"
 # Pinned to a reviewed revision (spec §2, docs/adr/0002-pin-libcosmic-revision.md).
 # To update: change rev, run `cargo update -p libcosmic`, rebuild, and record it in the ADR.
-rev = "e1f2cd2e52226aa50d59bb2cd6d43ffe290106ed"
+rev = "93eb5d71aa748795465b2ec2e8f3f2f845c967ae"
 # See https://github.com/pop-os/libcosmic/blob/master/Cargo.toml for available features.
 # Remove features if not needed.
 features = [
