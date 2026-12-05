@@ -39,6 +39,18 @@ fn main() -> cosmic::iced::Result {
     // Enable localizations to be applied.
     i18n::init(&requested_languages);
 
+    // The two settings that decide whether the window opens; the app reads
+    // the rest itself (`app/mod.rs` `init`).
+    let saved = {
+        use cosmic::cosmic_config::CosmicConfigEntry as _;
+        cosmic::cosmic_config::Config::new(app::APP_ID, config::Config::VERSION)
+            .ok()
+            .map(|handler| match config::Config::get_entry(&handler) {
+                Ok(c) | Err((_, c)) => c,
+            })
+            .unwrap_or_default()
+    };
+
     // Settings for configuring the application window and iced runtime.
     // Closing the window doesn't end the app by itself: with desktops open
     // it asks first, then ends their FreeRDP processes (app/quit.rs).
@@ -49,13 +61,16 @@ fn main() -> cosmic::iced::Result {
                 .min_height(180.0),
         )
         .exit_on_close(false)
-        // Started at login (`autostart.rs`): no window until the app knows
-        // there is a tray to come back from (`app/background.rs`).
-        .no_main_window(
+        // Started at login, or "Start in the tray" (`autostart.rs`): no
+        // window until the app knows there is a tray to come back from
+        // (`app/background.rs`).
+        .no_main_window(autostart::starts_hidden(
             std::env::args()
                 .skip(1)
                 .any(|a| a == autostart::BACKGROUND_ARG),
-        );
+            saved.background,
+            saved.start_in_tray,
+        ));
 
     // One Deskfeed per user: a second start asks the running one to show
     // its window (also when it runs in the background, ADR 0017) and ends.

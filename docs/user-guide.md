@@ -231,6 +231,10 @@ Closing the window keeps Deskfeed and your desktops running, with an icon in the
 
 With "Keep running in the background" on, Deskfeed starts with only its icon in the panel; otherwise its window opens. Default off.
 
+#### Start in the tray
+
+Every start, also from the launcher, shows only Deskfeed's icon in the panel. Select the icon, or start Deskfeed again, to open the window. The window opens anyway when the panel has no status area or something Deskfeed needs is missing. Needs "Keep running in the background" (greyed out without it). Default off.
+
 #### Log file size
 
 When the log reaches this size it starts again; the previous log is kept as `app.log.1`. Default 1 MB (1–100).

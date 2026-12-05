@@ -13,6 +13,15 @@ use std::path::PathBuf;
 /// The argument the entry passes.
 pub const BACKGROUND_ARG: &str = "--background";
 
+/// Whether this start opens no window at first: started at login
+/// (`--background`), or "Start in the tray" with background operation on.
+/// The app still opens the window when background operation is off, no
+/// tray answers, or a dependency is missing (`app/mod.rs` `init`,
+/// `app/background.rs` `tray_event`).
+pub fn starts_hidden(background_arg: bool, background: bool, start_in_tray: bool) -> bool {
+    background_arg || (background && start_in_tray)
+}
+
 fn path() -> Option<PathBuf> {
     let config = std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
@@ -66,6 +75,20 @@ pub fn set(on: bool) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hidden_at_login_or_with_start_in_the_tray() {
+        // A normal start opens the window.
+        assert!(!starts_hidden(false, false, false));
+        assert!(!starts_hidden(false, true, false));
+        // "Start in the tray" needs background operation.
+        assert!(starts_hidden(false, true, true));
+        assert!(!starts_hidden(false, false, true));
+        // At login: hidden; the app opens the window itself when
+        // background operation is off.
+        assert!(starts_hidden(true, false, false));
+        assert!(starts_hidden(true, true, false));
+    }
 
     #[test]
     fn entry_starts_in_the_background() {

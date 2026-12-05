@@ -29,6 +29,10 @@ pub struct Config {
     /// Keep running with the window closed, with a tray icon (App settings
     /// → Background, ADR 0017). Off by default (spec §5).
     pub background: bool,
+    /// Every start shows only the tray icon, also from the launcher (App
+    /// settings → Background, ADR 0017 addendum 2026-12-05). Only with
+    /// `background`. Off by default.
+    pub start_in_tray: bool,
     /// Deskfeed's own look (App settings → Appearance): 0 or none follows
     /// the desktop, 1 dark, 2 light.
     pub app_theme: Option<u32>,

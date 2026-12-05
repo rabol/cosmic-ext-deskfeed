@@ -113,6 +113,9 @@ impl AppModel {
                     self.tray_unavailable = None;
                 }
             }
+            SettingsMessage::AppStartInTray(on) => {
+                save_config!(self, start_in_tray, set_start_in_tray, on);
+            }
             SettingsMessage::AppAutostart(on) => match crate::autostart::set(on) {
                 Ok(()) => {
                     self.autostart = on;
@@ -174,6 +177,45 @@ impl AppModel {
         )
     }
 
+    /// App settings → Background: keep running, start at login, start in
+    /// the tray (ADR 0017).
+    fn background_section(&self) -> cosmic::widget::settings::Section<'_, Message> {
+        let background_desc = match (&self.tray_unavailable, self.config.background) {
+            (Some(why), true) => fl!("setting-background-unavailable", detail = why.clone()),
+            _ => fl!("setting-background-desc"),
+        };
+        widget::settings::section()
+            .title(fl!("settings-background"))
+            .add(
+                widget::settings::item::builder(fl!("setting-background"))
+                    .description(background_desc)
+                    .control(
+                        widget::toggler(self.config.background)
+                            .on_toggle(|on| Message::Settings(SettingsMessage::AppBackground(on))),
+                    ),
+            )
+            .add(
+                widget::settings::item::builder(fl!("setting-autostart"))
+                    .description(fl!("setting-autostart-desc"))
+                    .control(
+                        widget::toggler(self.autostart)
+                            .on_toggle(|on| Message::Settings(SettingsMessage::AppAutostart(on))),
+                    ),
+            )
+            .add(
+                widget::settings::item::builder(fl!("setting-start-in-tray"))
+                    .description(fl!("setting-start-in-tray-desc"))
+                    .control(
+                        // Off and greyed out without background operation:
+                        // there would be no window and no icon.
+                        widget::toggler(self.config.background && self.config.start_in_tray)
+                            .on_toggle_maybe(self.config.background.then_some(|on| {
+                                Message::Settings(SettingsMessage::AppStartInTray(on))
+                            })),
+                    ),
+            )
+    }
+
     pub(super) fn app_settings_view(&self) -> Element<'_, Message> {
         let current = self.account_settings(None);
         let toggle = |t: Toggle| -> Element<'_, Message> {
@@ -215,28 +257,7 @@ impl AppModel {
                     |theme| Message::Settings(SettingsMessage::AppTheme(theme)),
                 )),
             );
-        let background_desc = match (&self.tray_unavailable, self.config.background) {
-            (Some(why), true) => fl!("setting-background-unavailable", detail = why.clone()),
-            _ => fl!("setting-background-desc"),
-        };
-        let background = widget::settings::section()
-            .title(fl!("settings-background"))
-            .add(
-                widget::settings::item::builder(fl!("setting-background"))
-                    .description(background_desc)
-                    .control(
-                        widget::toggler(self.config.background)
-                            .on_toggle(|on| Message::Settings(SettingsMessage::AppBackground(on))),
-                    ),
-            )
-            .add(
-                widget::settings::item::builder(fl!("setting-autostart"))
-                    .description(fl!("setting-autostart-desc"))
-                    .control(
-                        widget::toggler(self.autostart)
-                            .on_toggle(|on| Message::Settings(SettingsMessage::AppAutostart(on))),
-                    ),
-            );
+        let background = self.background_section();
         let (min, max, default) = crate::log::MAX_SIZE_MIB;
         let mib = self.config.log_max_mib.unwrap_or(default).clamp(min, max);
         let diagnostics = widget::settings::section()
@@ -773,6 +794,7 @@ mod tests {
             fl!("setting-theme"),
             fl!("setting-background"),
             fl!("setting-autostart"),
+            fl!("setting-start-in-tray"),
             fl!("setting-log-size"),
             fl!("setting-shared-folder"),
         ]);

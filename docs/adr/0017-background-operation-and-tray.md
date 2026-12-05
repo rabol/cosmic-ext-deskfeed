@@ -62,3 +62,9 @@ Until now the item registered again when the panel's tray (the StatusNotifierWat
 ## Update (2026-10-20): ksni serves the tray
 
 `src/tray.rs` no longer implements StatusNotifierItem and dbusmenu itself: `ksni` does, pinned to a git revision until its 0.3.7 release (ADR 0003; on the release since 2026-10-22). Unchanged for the app: the menu it builds, the events it hears, COSMIC's activation token on clicks, and the 5-second grace before `Unavailable` when the panel's tray goes away. The tests now run in a child process on a private bus, since ksni uses only the session bus. Checked on the live COSMIC session on 2026-10-20: focus from the icon and from the menu, the check mark and Show for a connected desktop, and a panel restart.
+
+## Addendum (2026-12-05): start in the tray
+
+- App settings → Background → "Start in the tray" (owner's request): every start, also from the launcher, opens no window, as `--background` does at login. `main` reads `background` and `start_in_tray` from the settings before the app starts (`autostart::starts_hidden`), since libcosmic decides about the main window then.
+- Only with "Keep running in the background": otherwise the switch is off and greyed out, as there would be no window and no icon. The same safety nets as at login: no tray or a missing dependency opens the window. Starting Deskfeed again while it runs opens the window (single instance).
+

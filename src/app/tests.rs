@@ -479,9 +479,10 @@ mod settings_pages {
         let mut app = app();
         settings(&mut app, SettingsMessage::AppTheme(1));
         settings(&mut app, SettingsMessage::AppBackground(true));
+        settings(&mut app, SettingsMessage::AppStartInTray(true));
         settings(&mut app, SettingsMessage::AppLogSize(u32::MAX));
         assert_eq!(app.config.app_theme, Some(1));
-        assert!(app.config.background);
+        assert!(app.config.background && app.config.start_in_tray);
         assert_eq!(app.config.log_max_mib, Some(crate::log::MAX_SIZE_MIB.1));
         let _ = app.update(Message::App(AppMessage::ToggleFavorite("k1".into())));
         assert!(app.config.favorites.contains("k1"));

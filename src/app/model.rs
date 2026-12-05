@@ -536,6 +536,8 @@ pub enum SettingsMessage {
     AppBackground(bool),
     /// App settings → Background → Start when you log in.
     AppAutostart(bool),
+    /// "Start in the tray" (App settings → Background).
+    AppStartInTray(bool),
     OpenAccountSettings(String),
     OpenDesktopSettings(String),
     /// A connection setting changed on the app's, an account's or a
