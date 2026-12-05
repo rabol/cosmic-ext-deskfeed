@@ -93,7 +93,7 @@ With [Keep running in the background](#keep-running-in-the-background) on, closi
 
 Settings come in three levels. Each level starts with the one above and can change any setting:
 
-1. **App:** **View → Settings**. The defaults for every account, desktop and saved connection.
+1. **App:** **View → Settings**. At the top, the settings that exist only here (Background, Appearance, Diagnostics; see [App only](#app-only)); below them, the defaults for every account, desktop and saved connection.
 2. **Account:** the gear in the header bar, for the selected account. Each setting is "App setting" or its own value.
 3. **Desktop:** the gear on a desktop's row (or a saved connection's **Connection settings**). Each setting is "Account setting" (for a saved connection, "App setting") or its own value.
 

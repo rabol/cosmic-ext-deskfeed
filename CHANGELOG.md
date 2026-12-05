@@ -7,6 +7,7 @@ All notable changes are listed here. The project uses [semantic versioning](http
 ### Changed
 
 - Built on the current libcosmic (2026-12-03) and Rust 1.100.1, with every dependency updated. Checked on COSMIC 1.12 and FreeRDP 3.33.1.
+- App settings (View → Settings) start with the settings that exist only there: Background ("Keep running in the background", "Start when you log in"), Appearance and Diagnostics. They were at the end of the long list of connection defaults.
 
 ## [0.2.0] - 2026-10-27
 

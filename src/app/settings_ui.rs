@@ -254,12 +254,10 @@ impl AppModel {
                         |mib| Message::Settings(SettingsMessage::AppLogSize(mib)),
                     )),
             );
+        // The app's own settings first: at the end of the long list of
+        // connection defaults they were out of sight (owner, 2026-12-05).
         settings_column(
             open_note(fl!("app-settings-hint"), self.desks.open_count() > 0, false),
-            Page::WithAccount,
-            number,
-            toggle,
-            choice,
             Some(
                 widget::column::with_capacity(3)
                     .push(background)
@@ -268,6 +266,11 @@ impl AppModel {
                     .spacing(cosmic::theme::spacing().space_m)
                     .into(),
             ),
+            Page::WithAccount,
+            number,
+            toggle,
+            choice,
+            None,
         )
     }
 
@@ -536,7 +539,7 @@ impl<'a, F: Fn(String) -> String> OverrideRows<'a, F> {
                 }))
                 .into()
         };
-        settings_column(hint, page, number, toggle, choice, last)
+        settings_column(hint, None, page, number, toggle, choice, last)
     }
 }
 
@@ -550,10 +553,11 @@ pub(super) enum Page {
     RemoteApp,
 }
 
-/// A settings page: hint, the account section (app and account pages),
-/// the connection, display and device sections, then `last`.
+/// A settings page: hint, `first`, the account section (app and account
+/// pages), the connection, display and device sections, then `last`.
 fn settings_column<'a>(
     hint: String,
+    first: Option<Element<'a, Message>>,
     page: Page,
     number: impl Fn(Number) -> Element<'a, Message>,
     toggle: impl Fn(Toggle) -> Element<'a, Message>,
@@ -561,6 +565,7 @@ fn settings_column<'a>(
     last: Option<Element<'a, Message>>,
 ) -> Element<'a, Message> {
     let mut column = vec![widget::text::body(hint).into()];
+    column.extend(first);
     if page == Page::WithAccount {
         column.push(
             widget::settings::section()
