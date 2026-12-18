@@ -229,7 +229,11 @@ Closing the window keeps Deskfeed and your desktops running, with an icon in the
 
 #### Start when you log in
 
-With "Keep running in the background" on, Deskfeed starts with only its icon in the panel; otherwise its window opens. Default off.
+How Deskfeed starts when you log in to COSMIC:
+
+- **Off** (default): it doesn't.
+- **Open the window:** its window opens, also with "Start in the tray" on.
+- **Minimized:** with "Keep running in the background" on, only its icon in the panel. Without that, or when the panel has no status area, the window opens minimized in the dock.
 
 #### Start in the tray
 

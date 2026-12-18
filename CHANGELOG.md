@@ -11,6 +11,7 @@ All notable changes are listed here. The project uses [semantic versioning](http
 
 ### Added
 
+- **Start when you log in** is a choice: Off, Open the window, or Minimized (only the icon in the panel with "Keep running in the background", otherwise the window minimized in the dock). Existing login entries keep working as Minimized.
 - App settings → Background → **Start in the tray**: every start, also from the launcher, shows only the icon in the panel; select it, or start Deskfeed again, to open the window. Needs "Keep running in the background".
 
 ## [0.2.0] - 2026-10-27

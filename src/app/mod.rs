@@ -142,8 +142,12 @@ pub struct AppModel {
     tray_unavailable: Option<String>,
     /// The menu the tray shows now (sent again only when it changes).
     tray_menu: Option<Vec<crate::tray::TrayItem>>,
-    /// "Start when you log in" (its autostart entry is there).
-    autostart: bool,
+    /// "Start when you log in" (its autostart entry, `autostart.rs`).
+    login_start: crate::autostart::LoginStart,
+    /// Started at login "Minimized": a window the start opens anyway (no
+    /// background operation, no tray, a missing dependency) opens
+    /// minimized. Cleared once the window has opened.
+    start_minimized: bool,
     /// The diagnostics report while its page is open (`None`: building).
     diagnostics: Option<String>,
     /// Where the report was saved, or why it wasn't.
@@ -231,8 +235,10 @@ impl cosmic::Application for AppModel {
             Http::new(EndpointPolicy::azure_public()),
             accounts::Accounts::new(ClientConfig::public_remote_desktop()),
             crate::cache::Store::user(),
-            crate::autostart::enabled(),
+            crate::autostart::login_start(),
         );
+        app.start_minimized = crate::autostart::StartArg::from_args(std::env::args().skip(1))
+            == crate::autostart::StartArg::Minimized;
         app.rebuild_nav(&Page::Add);
         let title = app.update_title();
         let sign_ins = app.sign_ins.clone();
@@ -255,7 +261,7 @@ impl cosmic::Application for AppModel {
         // decides the rest (`tray_event`).
         let window = if app.core.main_window_id().is_none() && !app.config.background {
             crate::app_log!("started in the background, but background operation is off");
-            app.show_window()
+            app.show_window_at_start()
         } else {
             Task::none()
         };
@@ -632,7 +638,7 @@ impl AppModel {
         http: Http,
         sign_ins: accounts::Accounts,
         cache: Option<crate::cache::Store>,
-        autostart: bool,
+        login_start: crate::autostart::LoginStart,
     ) -> Self {
         let mut app = AppModel {
             core,
@@ -661,7 +667,8 @@ impl AppModel {
             tray: None,
             tray_unavailable: None,
             tray_menu: None,
-            autostart,
+            login_start,
+            start_minimized: false,
             diagnostics: None,
             diagnostics_status: None,
             cache,
@@ -792,7 +799,7 @@ impl AppModel {
                 self.deps = Some(checks);
                 // Started hidden: a missing dependency needs the window.
                 if missing {
-                    return self.show_window();
+                    return self.show_window_at_start();
                 }
             }
             AppMessage::ToggleContextPage(page) => {

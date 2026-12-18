@@ -535,7 +535,8 @@ pub enum SettingsMessage {
     /// App settings → Background.
     AppBackground(bool),
     /// App settings → Background → Start when you log in.
-    AppAutostart(bool),
+    /// "Start when you log in": off, open the window, or minimized.
+    AppLoginStart(crate::autostart::LoginStart),
     /// "Start in the tray" (App settings → Background).
     AppStartInTray(bool),
     OpenAccountSettings(String),

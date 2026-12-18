@@ -67,9 +67,7 @@ fn main() -> cosmic::iced::Result {
         // window until the app knows there is a tray to come back from
         // (`app/background.rs`).
         .no_main_window(autostart::starts_hidden(
-            std::env::args()
-                .skip(1)
-                .any(|a| a == autostart::BACKGROUND_ARG),
+            autostart::StartArg::from_args(std::env::args().skip(1)),
             saved.background,
             saved.start_in_tray,
         ));

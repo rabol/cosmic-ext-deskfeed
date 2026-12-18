@@ -73,6 +73,7 @@ struct State {
     seats: SeatState,
     can_move: bool,
     can_activate: bool,
+    can_minimize: bool,
 }
 
 /// Why the window wasn't moved; for the log only.
@@ -86,6 +87,8 @@ pub enum MoveError {
     Cancelled,
     /// COSMIC didn't activate the window.
     NotActivated,
+    /// COSMIC didn't report the window minimized.
+    NotMinimized,
     /// Moved to the new workspace, but COSMIC didn't switch to it.
     MovedNotShown,
     /// Asked to switch to the empty workspace before the window opened,
@@ -102,6 +105,7 @@ impl std::fmt::Display for MoveError {
             Self::NoWorkspace => write!(f, "no empty workspace"),
             Self::Cancelled => write!(f, "session ended first"),
             Self::NotActivated => write!(f, "compositor didn't activate the window"),
+            Self::NotMinimized => write!(f, "compositor didn't minimize the window"),
             Self::MovedNotShown => write!(f, "moved, but the compositor didn't switch to it"),
             Self::NotSwitched => write!(f, "the compositor didn't switch to the empty workspace"),
         }
@@ -153,6 +157,7 @@ fn connect() -> Result<(cctk::wayland_client::EventQueue<State>, State), MoveErr
         seats,
         can_move: false,
         can_activate: false,
+        can_minimize: false,
     };
     Ok((queue, state))
 }
@@ -563,6 +568,60 @@ pub fn focus(app_id: &str, title: &str) -> Result<(), MoveError> {
     activate(&mut queue, &mut state, &toplevel, app_id, title)
 }
 
+/// How long [`minimize`] waits for the window to be listed: it opens
+/// right before, at login, while the session is still starting.
+const MINIMIZE_FIND_WAIT: Duration = Duration::from_secs(10);
+
+/// Minimizes the window with `app_id` and `title` once COSMIC lists it,
+/// then waits up to two seconds for COSMIC to report it minimized.
+/// Blocking; call it off the UI thread.
+///
+/// For a window just opened: iced's own `window::minimize` right after
+/// `window::open` came before COSMIC had mapped the window and was
+/// dropped (checked 2026-12-18, cosmic-comp 1.12, nested session); asking
+/// once COSMIC lists the window is the point it can act on.
+pub fn minimize(app_id: &str, title: &str) -> Result<(), MoveError> {
+    use zcosmic_toplevel_handle_v1::State as S;
+    let (mut queue, mut state) = connect()?;
+    for _ in 0..2 {
+        queue.roundtrip(&mut state).map_err(no_wayland)?;
+    }
+    if !state.can_minimize {
+        return Err(MoveError::Unsupported("minimize capability"));
+    }
+    let until = Instant::now() + MINIMIZE_FIND_WAIT;
+    let toplevel = loop {
+        queue.roundtrip(&mut state).map_err(no_wayland)?;
+        if let Some(t) = state
+            .info
+            .toplevels()
+            .find(|t| t.app_id == app_id && t.title == title)
+            .and_then(|t| t.cosmic_toplevel.clone())
+        {
+            break t;
+        }
+        if Instant::now() > until {
+            return Err(MoveError::WindowNotFound);
+        }
+        std::thread::sleep(SETTLE_POLL);
+    };
+    state.manager.manager.set_minimized(&toplevel);
+    let until = Instant::now() + Duration::from_secs(2);
+    loop {
+        queue.roundtrip(&mut state).map_err(no_wayland)?;
+        let minimized = state.info.toplevels().any(|t| {
+            t.cosmic_toplevel.as_ref() == Some(&toplevel) && t.state.contains(&S::Minimized)
+        });
+        if minimized {
+            return Ok(());
+        }
+        if Instant::now() > until {
+            return Err(MoveError::NotMinimized);
+        }
+        std::thread::sleep(SETTLE_POLL);
+    }
+}
+
 /// Asks COSMIC to activate `toplevel` (it switches to the window's
 /// workspace) and waits up to a second for it to report the window
 /// activated.
@@ -783,6 +842,7 @@ impl ToplevelManagerHandler for State {
         self.can_move = capabilities.contains(&WEnum::Value(C::MoveToExtWorkspace))
             || capabilities.contains(&WEnum::Value(C::MoveToWorkspace));
         self.can_activate = capabilities.contains(&WEnum::Value(C::Activate));
+        self.can_minimize = capabilities.contains(&WEnum::Value(C::Minimize));
     }
 }
 

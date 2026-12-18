@@ -7,6 +7,7 @@
 //! desktop pages either follow the level above or override it.
 
 use super::*;
+use crate::autostart::LoginStart;
 
 /// A change on the app page, as a message.
 fn app_edit(edit: settings::Edit) -> Message {
@@ -116,10 +117,10 @@ impl AppModel {
             SettingsMessage::AppStartInTray(on) => {
                 save_config!(self, start_in_tray, set_start_in_tray, on);
             }
-            SettingsMessage::AppAutostart(on) => match crate::autostart::set(on) {
+            SettingsMessage::AppLoginStart(choice) => match crate::autostart::set(choice) {
                 Ok(()) => {
-                    self.autostart = on;
-                    crate::app_log!("start at login: {}", if on { "on" } else { "off" });
+                    self.login_start = choice;
+                    crate::app_log!("start at login: {choice:?}");
                 }
                 Err(e) => crate::app_log!("start at login not changed: {e}"),
             },
@@ -197,10 +198,19 @@ impl AppModel {
             .add(
                 widget::settings::item::builder(fl!("setting-autostart"))
                     .description(fl!("setting-autostart-desc"))
-                    .control(
-                        widget::toggler(self.autostart)
-                            .on_toggle(|on| Message::Settings(SettingsMessage::AppAutostart(on))),
-                    ),
+                    .control(widget::dropdown(
+                        vec![
+                            fl!("login-start-off"),
+                            fl!("login-start-open"),
+                            fl!("login-start-minimized"),
+                        ],
+                        LoginStart::ALL.iter().position(|&c| c == self.login_start),
+                        |i| {
+                            Message::Settings(SettingsMessage::AppLoginStart(
+                                LoginStart::ALL.get(i).copied().unwrap_or_default(),
+                            ))
+                        },
+                    )),
             )
             .add(
                 widget::settings::item::builder(fl!("setting-start-in-tray"))

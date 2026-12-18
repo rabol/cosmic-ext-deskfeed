@@ -68,3 +68,9 @@ Until now the item registered again when the panel's tray (the StatusNotifierWat
 - App settings → Background → "Start in the tray" (owner's request): every start, also from the launcher, opens no window, as `--background` does at login. `main` reads `background` and `start_in_tray` from the settings before the app starts (`autostart::starts_hidden`), since libcosmic decides about the main window then.
 - Only with "Keep running in the background": otherwise the switch is off and greyed out, as there would be no window and no icon. The same safety nets as at login: no tray or a missing dependency opens the window. Starting Deskfeed again while it runs opens the window (single instance).
 
+## Addendum (2026-12-18): open or minimized at login
+
+- "Start when you log in" is a choice (owner's request): **Off**, **Open the window**, **Minimized**. The autostart entry's `Exec` carries it: `--open-window`, or `--background` as before, so entries written earlier read as "Minimized", which is what they did (`autostart.rs` `choice_of`).
+- "Open the window" opens it even with "Start in the tray" on: the login choice is the more specific one (`autostart::starts_hidden`).
+- "Minimized" shows only the tray icon with background operation and a tray, as before. When a start opens the window anyway (background operation off, no tray, a missing dependency), it now opens it minimized in the dock instead of in front (`AppModel::show_window_at_start`). The minimize goes through COSMIC's toplevel management once COSMIC lists the window (`workspace::minimize`, confirmed by its Minimized state): iced's `window::minimize` right after opening came before COSMIC had mapped the window and was dropped (checked in a nested session, cosmic-comp 1.12). Wayland has no way to open a window minimized, so it shows for a moment first. A window opened from the tray or by starting Deskfeed again is never minimized.
+

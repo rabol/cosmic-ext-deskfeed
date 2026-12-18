@@ -39,6 +39,7 @@ impl AppModel {
 
     /// Brings the window back: opens it again, or focuses it if it's open.
     pub(super) fn show_window(&mut self) -> Task<cosmic::Action<Message>> {
+        self.start_minimized = false;
         if let Some(id) = self.core.main_window_id() {
             return window::gain_focus(id);
         }
@@ -47,6 +48,38 @@ impl AppModel {
         crate::app_log!("window opened from the background");
         let title = self.update_title();
         Task::batch([open.discard(), title])
+    }
+
+    /// The window a hidden start opens anyway (no background operation, no
+    /// tray, a missing dependency): minimized in the dock after a
+    /// "Minimized" login start, so Deskfeed is never invisible; otherwise
+    /// as [`Self::show_window`].
+    pub(super) fn show_window_at_start(&mut self) -> Task<cosmic::Action<Message>> {
+        if !self.start_minimized || self.core.main_window_id().is_some() {
+            return self.show_window();
+        }
+        self.start_minimized = false;
+        let (id, open) = window::open(main_window_settings());
+        self.core.set_main_window_id(Some(id));
+        let title = self.update_title();
+        // Through COSMIC once it lists the window (`workspace::minimize`).
+        let name = fl!("app-title");
+        let minimize = Task::future(async move {
+            let result = off_ui(
+                move || {
+                    crate::workspace::minimize(<AppModel as cosmic::Application>::APP_ID, &name)
+                        .map_err(|e| e.to_string())
+                },
+                Err("task".to_owned()),
+            )
+            .await;
+            match result {
+                Ok(()) => crate::app_log!("window opened minimized (started at login, minimized)"),
+                Err(e) => crate::app_log!("window opened, not minimized: {e}"),
+            }
+        })
+        .discard();
+        Task::batch([open.discard(), title, minimize])
     }
 
     /// Background operation is on and a tray answers (spec §5: never
@@ -73,7 +106,7 @@ impl AppModel {
                 self.tray = None;
                 self.tray_unavailable = Some(why);
                 // Never stay hidden without a tray.
-                self.show_window()
+                self.show_window_at_start()
             }
             TrayEvent::Show(token) => {
                 let show = self.show_window();
