@@ -1,3 +1,9 @@
+cosmic-ext-deskfeed (0.3.0-1) unstable; urgency=medium
+
+  * Release 0.3.0; see CHANGELOG.md.
+
+ -- Steen Rabol <cosmic-ext-avd@rabol.dev>  Fri, 18 Dec 2026 11:06:36 +0100
+
 cosmic-ext-deskfeed (0.2.0-1) unstable; urgency=medium
 
   * Release 0.2.0; see CHANGELOG.md.

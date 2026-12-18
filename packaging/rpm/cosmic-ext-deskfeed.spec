@@ -6,7 +6,7 @@
 %global debug_package %{nil}
 
 Name:           cosmic-ext-deskfeed
-Version:        0.2.0
+Version:        0.3.0
 Release:        1%{?dist}
 Summary:        Your work desktops on COSMIC: Azure Virtual Desktop, Windows 365 and RDP (unofficial)
 
@@ -67,6 +67,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/dev.rabol.deskfeed.de
 %{_datadir}/icons/hicolor/*/apps/dev.rabol.deskfeed.png
 
 %changelog
+* Fri Dec 18 2026 Steen Rabol <cosmic-ext-avd@rabol.dev> - 0.3.0-1
+- Release 0.3.0; see CHANGELOG.md
+
 * Tue Oct 27 2026 Steen Rabol <cosmic-ext-avd@rabol.dev> - 0.2.0-1
 - Release 0.2.0; see CHANGELOG.md
 
