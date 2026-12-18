@@ -59,7 +59,7 @@ impl AppModel {
                 if let Some(id) = self.connection_form.editing.clone() {
                     self.settings_target = Some(id);
                     self.context_page = ContextPage::DesktopSettings;
-                    self.core.window.show_context = true;
+                    self.core.set_show_context(true);
                 }
             }
             RdpMessage::PasswordStored { id, ticket, result } => match result {
@@ -194,7 +194,7 @@ impl AppModel {
         if self.context_page == ContextPage::DesktopSettings
             && self.settings_target.as_deref() == Some(id)
         {
-            self.core.window.show_context = false;
+            self.core.set_show_context(false);
         }
         let Some(session) = running else {
             return Task::none();

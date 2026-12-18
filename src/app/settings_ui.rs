@@ -44,7 +44,7 @@ impl AppModel {
             SettingsMessage::OpenAccountSettings(id) => {
                 self.settings_target = Some(id);
                 self.context_page = ContextPage::AccountSettings;
-                self.core.window.show_context = true;
+                self.core.set_show_context(true);
             }
             // A saved connection's own page is its form (ADR 0029).
             SettingsMessage::OpenDesktopSettings(key)
@@ -55,7 +55,7 @@ impl AppModel {
             SettingsMessage::OpenDesktopSettings(key) => {
                 self.settings_target = Some(key);
                 self.context_page = ContextPage::DesktopSettings;
-                self.core.window.show_context = true;
+                self.core.set_show_context(true);
             }
             SettingsMessage::Edit(level, edit) => self.edit_settings(&level, edit),
             SettingsMessage::ChooseFolder(key) => {

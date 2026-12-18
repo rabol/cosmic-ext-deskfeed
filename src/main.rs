@@ -12,6 +12,8 @@ mod deps;
 mod display;
 mod files;
 mod i18n;
+#[cfg(test)]
+mod lock_pin;
 mod log;
 mod secrets;
 mod service;

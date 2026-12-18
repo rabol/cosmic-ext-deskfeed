@@ -7,7 +7,6 @@ use std::sync::atomic::AtomicBool;
 use std::time::{Duration, Instant, SystemTime};
 
 use base64::Engine as _;
-use cosmic::app::context_drawer;
 use cosmic::cosmic_config::{self, CosmicConfigEntry};
 use cosmic::iced::alignment::{Horizontal, Vertical};
 use cosmic::iced::futures::{StreamExt, channel::mpsc};
@@ -343,17 +342,18 @@ impl cosmic::Application for AppModel {
         ]
     }
 
-    fn context_drawer(&self) -> Option<context_drawer::ContextDrawer<'_, Self::Message>> {
-        if !self.core.window.show_context {
-            return None;
-        }
-        Some(match self.context_page {
-            ContextPage::About => context_drawer::about(
-                &self.about,
-                |url| Message::App(AppMessage::LaunchUrl(url.to_string())),
+    /// The open page's drawer. libcosmic asks for it only while the drawer
+    /// is shown or sliding in or out (libcosmic `app/mod.rs` `view_main`),
+    /// so it is always the current page's, also while closing.
+    fn context_drawer(&self) -> widget::ContextDrawer<'_, Self::Message> {
+        match self.context_page {
+            ContextPage::About => widget::context_drawer(
+                widget::about(&self.about, |url| {
+                    Message::App(AppMessage::LaunchUrl(url.to_string()))
+                }),
                 Message::App(AppMessage::ToggleContextPage(ContextPage::About)),
             ),
-            ContextPage::Dependencies => context_drawer::context_drawer(
+            ContextPage::Dependencies => widget::context_drawer(
                 dependencies_view(self.deps.as_deref()),
                 Message::App(AppMessage::ToggleContextPage(ContextPage::Dependencies)),
             )
@@ -381,14 +381,14 @@ impl cosmic::Application for AppModel {
                 if self.diagnostics.is_some() {
                     save = save.on_press(Message::App(AppMessage::SaveDiagnostics));
                 }
-                context_drawer::context_drawer(
+                widget::context_drawer(
                     col,
                     Message::App(AppMessage::ToggleContextPage(ContextPage::Diagnostics)),
                 )
                 .title(fl!("diagnostics"))
                 .actions(save)
             }
-            ContextPage::AppSettings => context_drawer::context_drawer(
+            ContextPage::AppSettings => widget::context_drawer(
                 self.app_settings_view(),
                 Message::App(AppMessage::ToggleContextPage(ContextPage::AppSettings)),
             )
@@ -396,7 +396,7 @@ impl cosmic::Application for AppModel {
             ContextPage::AccountSettings => {
                 let id = self.settings_target.clone().unwrap_or_default();
                 let title = self.account(&id).map(Account::label).unwrap_or_default();
-                context_drawer::context_drawer(
+                widget::context_drawer(
                     self.account_settings_view(&id),
                     Message::App(AppMessage::ToggleContextPage(ContextPage::AccountSettings)),
                 )
@@ -409,13 +409,13 @@ impl cosmic::Application for AppModel {
             ContextPage::DesktopSettings => {
                 let key = self.settings_target.clone().unwrap_or_default();
                 let title = self.title_of(&key);
-                context_drawer::context_drawer(
+                widget::context_drawer(
                     self.desktop_settings_view(&key),
                     Message::App(AppMessage::ToggleContextPage(ContextPage::DesktopSettings)),
                 )
                 .title(title)
             }
-        })
+        }
     }
 
     /// The window's close button.
@@ -723,7 +723,7 @@ impl AppModel {
             AppMessage::SearchInput(text) => self.search = text,
             AppMessage::OpenDiagnostics => {
                 self.context_page = ContextPage::Diagnostics;
-                self.core.window.show_context = true;
+                self.core.set_show_context(true);
                 self.diagnostics = None;
                 self.diagnostics_status = None;
                 let inputs = self.diagnostics_inputs();
@@ -797,10 +797,10 @@ impl AppModel {
             }
             AppMessage::ToggleContextPage(page) => {
                 if self.context_page == page {
-                    self.core.window.show_context = !self.core.window.show_context;
+                    self.core.toggle_show_context();
                 } else {
                     self.context_page = page;
-                    self.core.window.show_context = true;
+                    self.core.set_show_context(true);
                 }
             }
             AppMessage::UpdateConfig(config) => {

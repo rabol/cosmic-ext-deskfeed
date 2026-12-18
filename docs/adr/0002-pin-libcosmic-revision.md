@@ -32,3 +32,16 @@ Moved to `93eb5d71aa748795465b2ec2e8f3f2f845c967ae` (libcosmic `master`, 2026-12
 
 Checked with Rust 1.100.1: formatting, strict clippy, all tests, `cargo deny`, rust-analyzer 2026-11-30 with no errors, a build with Rust 1.93 (`rust-version`), the release build with its desktop entry and AppStream checks, `--check`, and the session checks.
 
+## Update (2026-12-18): b126d48, pinned in Cargo.lock
+
+Moved to `b126d48f19c658ee51058606ef1d65f783c9e74d` (libcosmic `master`, 2026-12-17, "fix(segmented_button): redraw when the dragged-over item changes"), 43 commits after 93eb5d7.
+
+**The pin moved from Cargo.toml to Cargo.lock.** From 93eb5d7 on, libcosmic pulls in cosmic-settings-config (cosmic-settings-daemon), which names libcosmic without a revision. With `rev` in Cargo.toml the same commit counted as two sources: cosmic-config, cosmic-config-derive, iced_core, iced_futures and build_helpers were built twice, and `cargo vendor` refused it, so the release's source archive failed (trial run, 2026-12-05). A `[patch]` can't join them: cargo treats both as the same git address. So Cargo.toml names libcosmic without `rev`, and Cargo.lock holds the reviewed commit. `src/lock_pin.rs` fails the tests when Cargo.lock has any other libcosmic commit, so a plain `cargo update` can't move it unnoticed; CI builds with `--locked`. To update: `cargo update -p libcosmic --precise <commit>`, set `REVIEWED_LIBCOSMIC`, record it here.
+
+What touched Deskfeed:
+
+- **The context drawer** (`feat(app)!: Application::context_drawer no longer requires Option`, `refactor(context_drawer): remove custom widget`): `context_drawer` returns the drawer itself (`cosmic::widget::context_drawer`; About through `widget::about`), and `show_context` is set through `Core::set_show_context` and `toggle_show_context`, which also start the new slide animation. libcosmic asks for the drawer only while it is shown or sliding, so Deskfeed returns the current page's drawer also while it closes.
+- The rest (single-instance timeout, button, popover, color picker and segmented-button fixes, iced updates) needs nothing here.
+
+Checked with Rust 1.100.1: formatting, strict clippy, all tests, `cargo deny`, rust-analyzer 2026-12-14 with no errors, a build with Rust 1.93, `cargo vendor`, the release build with its desktop entry and AppStream checks, `--check`, and the six session checks on COSMIC 1.12 with FreeRDP 3.33.1. Not checked by a test: how the drawer slides in and out; that needs a look in the real app.
+

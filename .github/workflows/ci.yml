@@ -60,9 +60,9 @@ jobs:
 
       - name: rust-analyzer (what editors report)
         env:
-          # Release 2026-11-30 (0.3.3138-standalone). To update: change both.
-          RA_URL: https://github.com/rust-lang/rust-analyzer/releases/download/2026-11-30/rust-analyzer-x86_64-unknown-linux-gnu.gz
-          RA_SHA256: 15adb90cfe2abc96b96806de31f644e3230cc47e632c3da9af1912d0f53f1ba7
+          # Release 2026-12-14 (0.3.3154-standalone). To update: change both.
+          RA_URL: https://github.com/rust-lang/rust-analyzer/releases/download/2026-12-14/rust-analyzer-x86_64-unknown-linux-gnu.gz
+          RA_SHA256: 44c2436c03cc11c5d937bcb6724f7af28ee82912bc8dfd40d93d552b4f683584
         run: |
           curl -sSfL -o /tmp/ra.gz "$RA_URL"
           echo "$RA_SHA256  /tmp/ra.gz" | sha256sum -c -

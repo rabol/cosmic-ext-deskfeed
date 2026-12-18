@@ -73,10 +73,14 @@ mockito = "1"
 xdgen = "0.1"
 
 [dependencies.libcosmic]
-git = "https://github.com/pop-os/libcosmic.git"
-# Pinned to a reviewed revision (spec §2, docs/adr/0002-pin-libcosmic-revision.md).
-# To update: change rev, run `cargo update -p libcosmic`, rebuild, and record it in the ADR.
-rev = "93eb5d71aa748795465b2ec2e8f3f2f845c967ae"
+# Pinned to a reviewed revision in Cargo.lock, not with `rev` here (spec §2,
+# ADR 0002 update 2026-12-18): cosmic-settings-config, which libcosmic pulls
+# in, names libcosmic without a revision, and with `rev` here the same
+# commit counted as two sources, which `cargo vendor` refuses (release
+# archive). `src/lock_pin.rs` fails the tests when Cargo.lock has another
+# revision. To update: `cargo update -p libcosmic --precise <commit>`, set
+# REVIEWED_LIBCOSMIC there, rebuild, and record it in the ADR.
+git = "https://github.com/pop-os/libcosmic"
 # See https://github.com/pop-os/libcosmic/blob/master/Cargo.toml for available features.
 # Remove features if not needed.
 features = [
