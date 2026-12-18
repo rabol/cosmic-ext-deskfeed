@@ -46,7 +46,7 @@ impl AppModel {
         }
         let app = settings::effective(Some(&self.config.app_settings), None, None);
         summary.push(String::new());
-        summary.push(format!("App settings: {app:?}"));
+        summary.push(format!("Global settings: {app:?}"));
         summary.push(format!(
             "Overrides: {} accounts, {} desktops; {} approved certificates; {} remembered passwords; {} favorites",
             self.config.account_settings.len(),

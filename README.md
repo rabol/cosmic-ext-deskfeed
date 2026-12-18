@@ -69,8 +69,8 @@ This installs the app (`/usr/bin/cosmic-ext-deskfeed`), its sign-in helper (`/us
 1. **Sign in.** Start the app and select **Sign in**. Microsoft's sign-in page opens in a small window; sign in as you normally do (password, Authenticator, your company's sign-in page).
 2. **Connect.** Your workspaces and desktops appear. Select **Connect**. Microsoft may show *"Are you trying to sign in to Azure Virtual Desktop Client?"* or ask for your password again, depending on your organization's rules; then the desktop opens.
 3. **More accounts:** **Add account** in the sidebar (or **Account → Add account**).
-4. **Settings:** **View → Settings** sets defaults for every account; the gear in the header bar overrides them for the selected account; the gear on a desktop row overrides them for that desktop.
-5. **A Windows machine by host name:** **Add connection** in the sidebar. Enter the server (`pc01`, `pc01.example.lan:3390` or an IP address) and your Windows user name, optionally a domain and the password, and save. It's listed under **Connections**; its gear edits it, and its settings follow the app's.
+4. **Settings:** **View → Settings** is for Deskfeed itself (background, appearance, log). **Account → Global settings** sets the defaults for every account; the gear in the header bar overrides them for the selected account; the gear on a desktop row overrides them for that desktop.
+5. **A Windows machine by host name:** **Add connection** in the sidebar. Enter the server (`pc01`, `pc01.example.lan:3390` or an IP address) and your Windows user name, optionally a domain and the password, and save. It's listed under **Connections**; its gear edits it, and its settings follow the global settings.
 6. **Sign out:** **Account → Sign out**, or **Sign out** in the account settings. This removes the account's saved sign-in and cookies from this computer.
 
 If something doesn't work, **View → Dependencies** shows what's missing, and **View → Open log folder** opens the log.

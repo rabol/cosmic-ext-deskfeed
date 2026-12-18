@@ -296,6 +296,12 @@ impl cosmic::Application for AppModel {
                         menu::Item::Button(fl!("add-account"), None, MenuAction::AddAccount),
                         menu::Item::Button(fl!("sign-out"), None, MenuAction::SignOut),
                         menu::Item::Divider,
+                        menu::Item::Button(
+                            fl!("global-settings"),
+                            None,
+                            MenuAction::GlobalSettings,
+                        ),
+                        menu::Item::Divider,
                         menu::Item::Button(fl!("quit"), None, MenuAction::Quit),
                     ],
                 ),
@@ -399,6 +405,11 @@ impl cosmic::Application for AppModel {
                 Message::App(AppMessage::ToggleContextPage(ContextPage::AppSettings)),
             )
             .title(fl!("settings")),
+            ContextPage::GlobalSettings => widget::context_drawer(
+                self.global_settings_view(),
+                Message::App(AppMessage::ToggleContextPage(ContextPage::GlobalSettings)),
+            )
+            .title(fl!("global-settings")),
             ContextPage::AccountSettings => {
                 let id = self.settings_target.clone().unwrap_or_default();
                 let title = self.account(&id).map(Account::label).unwrap_or_default();
@@ -1028,6 +1039,7 @@ pub enum ContextPage {
     About,
     Dependencies,
     AppSettings,
+    GlobalSettings,
     Diagnostics,
     AccountSettings,
     DesktopSettings,
@@ -1037,6 +1049,7 @@ pub enum ContextPage {
 pub enum MenuAction {
     About,
     Settings,
+    GlobalSettings,
     Diagnostics,
     Dependencies,
     AddAccount,
@@ -1067,6 +1080,9 @@ impl menu::action::MenuAction for MenuAction {
             MenuAction::About => Message::App(AppMessage::ToggleContextPage(ContextPage::About)),
             MenuAction::Settings => {
                 Message::App(AppMessage::ToggleContextPage(ContextPage::AppSettings))
+            }
+            MenuAction::GlobalSettings => {
+                Message::App(AppMessage::ToggleContextPage(ContextPage::GlobalSettings))
             }
             MenuAction::Diagnostics => Message::App(AppMessage::OpenDiagnostics),
             MenuAction::Dependencies => {

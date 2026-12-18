@@ -4,7 +4,7 @@ Every value the app fixes in code, and where it belongs. The owner's rule (2026-
 
 Keep this list current when adding or changing a constant. Users read about the settings in the [user guide](user-guide.md); a test (`app::settings_ui::tests::every_setting_is_in_the_user_guide`) fails when a setting the app shows has no section there.
 
-Levels: **A** = App (View → Settings), **Ac** = Account, **C** = Connection (desktop). A saved plain RDP connection has no account: its settings are **A → C** (ADR 0029).
+Levels: **A** = Global (Account → Global settings; "app" level in the code and config), **Ac** = Account, **C** = Connection (desktop). A saved plain RDP connection has no account: its settings are **A → C** (ADR 0029). Settings for Deskfeed itself (Background, Appearance, Diagnostics) are in View → Settings and marked **A** too.
 
 ## Settings
 

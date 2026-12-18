@@ -7,7 +7,7 @@ All notable changes are listed here. The project uses [semantic versioning](http
 ### Changed
 
 - Built on the current libcosmic (2026-12-17) and Rust 1.100.1, with every dependency updated. Checked on COSMIC 1.12 and FreeRDP 3.33.1. The settings, dependencies and diagnostics panels now slide in and out, as in other COSMIC apps.
-- App settings (View → Settings) start with the settings that exist only there: Background ("Keep running in the background", "Start when you log in"), Appearance and Diagnostics. They were at the end of the long list of connection defaults.
+- Settings are split: **View → Settings** holds Deskfeed's own settings (Background, Appearance, Diagnostics), and the defaults for every account, desktop and saved connection are in **Account → Global settings**. Rows that follow them say "Global setting" (was "App setting"). Your settings stay as they were.
 
 ### Added
 

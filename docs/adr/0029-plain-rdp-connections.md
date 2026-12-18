@@ -138,3 +138,7 @@ The owner started it on 2026-10-21.
 - **When it's refused:** FreeRDP's own refusal line has its own ending and text (turn it off, or ask the machine's administrator), is never retried, and isn't taken for a wrong password (it was never tried). What a Windows machine that doesn't allow the mode, or a user who isn't an administrator there, actually answers is **not known yet**: possibly an account restriction (FreeRDP exit 156), possibly a logon failure. So any failure before connecting with the mode on adds a hint that it is on, instead of guessing the cause. Manual test 25 finds out; then the hint can become a specific message.
 - Checked against the local test server: with the mode offered (FreeRDP's server default) the client asks for it (`RDP_NEG_REQ::flags RESTRICTED_ADMIN_MODE_REQUIRED`) and connects. Not offered (`DESKFEED_TEST_NO_RESTRICTED_ADMIN=1`), FreeRDP's server drops the request itself, so the client ended with a generic failure (147), not its refusal line: that line is tested from FreeRDP's source text.
 
+## Addendum (2026-12-18): Global settings apart from App settings
+
+The owner found one page for Deskfeed's own settings and the connection defaults confusing. **View → Settings** now holds only Deskfeed's own (Background, Appearance, Diagnostics); the app level of the three levels is **Account → Global settings**, and rows that follow it say "Global setting" instead of "App setting". Storage is unchanged (`app_settings` in the config), so nothing is lost.
+

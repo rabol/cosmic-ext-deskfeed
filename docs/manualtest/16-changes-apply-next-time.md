@@ -8,9 +8,9 @@
 ## Steps
 
 1. Connect a desktop and open its settings.
-2. Open its account's settings, and View → Settings.
+2. Open its account's settings, and Account → Global settings.
 
 ## Expected
 
 - Below the page's explanation, a separate line says it's connected and changes apply the next time you connect it.
-- The account's settings and View → Settings have a similar line.
+- The account's settings and Global settings have a similar line.

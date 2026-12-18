@@ -70,7 +70,7 @@ For a Windows PC or server you reach directly, without Azure.
   - **Restricted admin mode:** your password logs you on but isn't handed to the machine, so a compromised machine can't reuse it. Only for administrators of that machine, and only where Windows allows it; you then have no access to network shares from the session. It also connects to the machine's console session.
 - Saved connections are listed under **Connections** in the sidebar, with favorites at the top. They connect, show and disconnect like desktops, and appear in the tray.
 - The gear edits the connection; **Remove connection** deletes it, its remembered password and its approved certificate (it asks first if it is open).
-- **Connection settings** are the desktop settings below, for this connection only. A saved connection has no account, so "App setting" follows View → Settings.
+- **Connection settings** are the desktop settings below, for this connection only. A saved connection has no account, so "Global setting" follows Account → Global settings.
 - The machine needs Remote Desktop turned on with Network Level Authentication (Windows' default). The first connection usually asks you to approve the machine's own certificate.
 
 ## Inside a desktop: keys and windows
@@ -91,11 +91,13 @@ With [Keep running in the background](#keep-running-in-the-background) on, closi
 
 ## Settings
 
-Settings come in three levels. Each level starts with the one above and can change any setting:
+**View → Settings** holds Deskfeed's own settings: Background, Appearance and Diagnostics (see [App settings](#app-settings)).
 
-1. **App:** **View → Settings**. At the top, the settings that exist only here (Background, Appearance, Diagnostics; see [App only](#app-only)); below them, the defaults for every account, desktop and saved connection.
-2. **Account:** the gear in the header bar, for the selected account. Each setting is "App setting" or its own value.
-3. **Desktop:** the gear on a desktop's row (or a saved connection's **Connection settings**). Each setting is "Account setting" (for a saved connection, "App setting") or its own value.
+The settings for your desktops come in three levels. Each level starts with the one above and can change any setting:
+
+1. **Global:** **Account → Global settings**. The defaults for every account, desktop and saved connection.
+2. **Account:** the gear in the header bar, for the selected account. Each setting is "Global setting" or its own value.
+3. **Desktop:** the gear on a desktop's row (or a saved connection's **Connection settings**). Each setting is "Account setting" (for a saved connection, "Global setting") or its own value.
 
 Settings take effect when a desktop connects. A desktop that is open keeps its settings until you connect it again; the settings page says so.
 
@@ -105,71 +107,71 @@ In the lists below, "Where" says on which levels a setting can be changed.
 
 ### Sign-in and desktop list
 
-Only at the app and account levels.
+Only at the global and account levels.
 
 #### Time allowed for signing in
 
-How long Microsoft's sign-in window stays open, including extra verification such as an authenticator app. Default 5 minutes (2–15). Where: app, account.
+How long Microsoft's sign-in window stays open, including extra verification such as an authenticator app. Default 5 minutes (2–15). Where: global, account.
 
 #### Refresh desktop lists every
 
-How often the list of desktops is loaded again, so new and removed desktops show up. Default 60 minutes (15 minutes to 24 hours). Where: app, account.
+How often the list of desktops is loaded again, so new and removed desktops show up. Default 60 minutes (15 minutes to 24 hours). Where: global, account.
 
 #### Keep the offline desktop list for
 
-How long the last loaded list is kept for showing while the live one can't be loaded. It never lets you connect by itself, and signing out deletes it. Default 30 days (1–90). Where: app, account.
+How long the last loaded list is kept for showing while the live one can't be loaded. It never lets you connect by itself, and signing out deletes it. Default 30 days (1–90). Where: global, account.
 
 ### Connection
 
 #### Time to wait for the desktop
 
-How long to wait for Windows to answer when connecting. Some desktops take close to a minute. Default 120 seconds (10–600). Where: app, account, desktop.
+How long to wait for Windows to answer when connecting. Some desktops take close to a minute. Default 120 seconds (10–600). Where: global, account, desktop.
 
 #### Reconnect after a lost connection
 
-When the network drops or the computer wakes from sleep, connect again by itself, waiting a little longer each time. With Entra sign-in, Microsoft's page may appear again. Desktops that use a Windows password aren't reconnected by themselves. Default on. Where: app, account, desktop.
+When the network drops or the computer wakes from sleep, connect again by itself, waiting a little longer each time. With Entra sign-in, Microsoft's page may appear again. Desktops that use a Windows password aren't reconnected by themselves. Default on. Where: global, account, desktop.
 
 #### Reconnect attempts
 
-How many times to try before giving up. The waits between tries grow from 5 seconds to 1 minute. **Stop** on the row ends the attempts. Default 5 (1–10). Where: app, account, desktop.
+How many times to try before giving up. The waits between tries grow from 5 seconds to 1 minute. **Stop** on the row ends the attempts. Default 5 (1–10). Where: global, account, desktop.
 
 #### Network type
 
-Windows adjusts image quality and effects to the connection: Automatic (measures it), LAN, WAN, Broadband, Slow broadband, or Modem. Default Automatic. Where: app, account, desktop.
+Windows adjusts image quality and effects to the connection: Automatic (measures it), LAN, WAN, Broadband, Slow broadband, or Modem. Default Automatic. Where: global, account, desktop.
 
 ### Display
 
 #### Display scaling
 
-How large Windows draws text and apps. Automatic matches the monitor's scale in COSMIC's display settings, so the desktop looks like the apps around it; or 100–300 %. Default Automatic. Where: app, account, desktop.
+How large Windows draws text and apps. Automatic matches the monitor's scale in COSMIC's display settings, so the desktop looks like the apps around it; or 100–300 %. Default Automatic. Where: global, account, desktop.
 
 #### Color depth
 
-Fewer colors need less bandwidth on a slow connection: 32-bit (full color), 24, 16, 15 or 8-bit. Default 32-bit. Where: app, account, desktop.
+Fewer colors need less bandwidth on a slow connection: 32-bit (full color), 24, 16, 15 or 8-bit. Default 32-bit. Where: global, account, desktop.
 
 #### Full screen
 
-Open the desktop in full screen. Ctrl+Alt+Enter switches while it is open. Default off. Where: app, account, desktop. Not for apps.
+Open the desktop in full screen. Ctrl+Alt+Enter switches while it is open. Default off. Where: global, account, desktop. Not for apps.
 
 #### Window size
 
-How large a desktop's window opens, as a share of the monitor (50–100 %), or 1024 × 768. The desktop follows when the window is resized. With COSMIC's tiling on, COSMIC sizes the window instead. Not used in full screen. Default 1024 × 768. Where: app, account, desktop. Not for apps.
+How large a desktop's window opens, as a share of the monitor (50–100 %), or 1024 × 768. The desktop follows when the window is resized. With COSMIC's tiling on, COSMIC sizes the window instead. Not used in full screen. Default 1024 × 768. Where: global, account, desktop. Not for apps.
 
 #### Use all monitors
 
-In full screen, the desktop covers all monitors, and Windows sees each monitor as its own screen. Default off. Where: app, account, desktop. Not for apps (their windows can always go on any monitor).
+In full screen, the desktop covers all monitors, and Windows sees each monitor as its own screen. Default off. Where: global, account, desktop. Not for apps (their windows can always go on any monitor).
 
 #### Span as one screen
 
-With "Use all monitors" in full screen: Windows sees one wide screen instead of one per monitor. For older Windows versions or apps that don't handle several monitors. Default off. Where: app, account, desktop. Not for apps.
+With "Use all monitors" in full screen: Windows sees one wide screen instead of one per monitor. For older Windows versions or apps that don't handle several monitors. Default off. Where: global, account, desktop. Not for apps.
 
 #### Open on a new workspace
 
-The desktop opens on an empty COSMIC workspace, and COSMIC switches to it as connecting starts; Microsoft's sign-in page opens there too. If nothing opens (the connection fails or you cancel), it switches back. Default off. Where: app, account, desktop. Not for apps.
+The desktop opens on an empty COSMIC workspace, and COSMIC switches to it as connecting starts; Microsoft's sign-in page opens there too. If nothing opens (the connection fails or you cancel), it switches back. Default off. Where: global, account, desktop. Not for apps.
 
 #### Keep the screen on in full screen
 
-While a full-screen desktop is in front, this computer doesn't turn off the screen, lock or go to sleep. It does again as soon as you switch away or leave full screen. Default off. Where: app, account, desktop. Not for apps.
+While a full-screen desktop is in front, this computer doesn't turn off the screen, lock or go to sleep. It does again as soon as you switch away or leave full screen. Default off. Where: global, account, desktop. Not for apps.
 
 ### Keyboard
 
@@ -177,33 +179,33 @@ Not for apps.
 
 #### Send shortcuts like Super and Alt+Tab to the desktop
 
-While the pointer is over the desktop's window, COSMIC's shortcuts go to Windows: Super opens the Start menu. Press and release Right Ctrl to get them back; moving the pointer out of the window does too. Default on. Where: app, account, desktop.
+While the pointer is over the desktop's window, COSMIC's shortcuts go to Windows: Super opens the Start menu. Press and release Right Ctrl to get them back; moving the pointer out of the window does too. Default on. Where: global, account, desktop.
 
 #### Ctrl+Alt+Enter switches full screen
 
-Switch between full screen and a window from the keyboard. Off, Windows gets Ctrl+Alt+Enter. Default on. Where: app, account, desktop.
+Switch between full screen and a window from the keyboard. Off, Windows gets Ctrl+Alt+Enter. Default on. Where: global, account, desktop.
 
 ### Devices
 
 #### Sound
 
-Play the desktop's sound on this computer. Default on. Where: app, account, desktop.
+Play the desktop's sound on this computer. Default on. Where: global, account, desktop.
 
 #### Microphone
 
-Let the desktop use this computer's microphone. Default off. Where: app, account, desktop.
+Let the desktop use this computer's microphone. Default off. Where: global, account, desktop.
 
 #### Camera
 
-Let the desktop use this computer's cameras. Your organization must allow cameras for the desktop too; otherwise the row says so. A camera plugged in during a session appears after you reconnect. Default off. Where: app, account, desktop.
+Let the desktop use this computer's cameras. Your organization must allow cameras for the desktop too; otherwise the row says so. A camera plugged in during a session appears after you reconnect. Default off. Where: global, account, desktop.
 
 #### Clipboard
 
-Copy and paste between this computer and the desktop: Off, Both directions, Only to the desktop, or Only to this computer. Default off. Where: app, account, desktop.
+Copy and paste between this computer and the desktop: Off, Both directions, Only to the desktop, or Only to this computer. Default off. Where: global, account, desktop.
 
 #### Copy files through the clipboard
 
-Also let copied files through, in the clipboard's direction. Off, only text and pictures are shared. Default off. Where: app, account, desktop.
+Also let copied files through, in the clipboard's direction. Off, only text and pictures are shared. Default off. Where: global, account, desktop.
 
 ### Desktop only
 
@@ -215,7 +217,7 @@ A folder on this computer that Windows shows as a drive ("<folder> on <this comp
 
 Shown only when there is one; **Remove** forgets it. See [Certificates](#certificates) and [Logon setting and the password dialog](#logon-setting-and-the-password-dialog).
 
-### App only
+### App settings
 
 In View → Settings.
 

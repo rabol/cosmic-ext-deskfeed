@@ -226,7 +226,50 @@ impl AppModel {
             )
     }
 
+    /// View → Settings: Deskfeed's own settings. The connection defaults
+    /// are on the Global settings page (owner, 2026-12-18: one page for
+    /// both was confusing).
     pub(super) fn app_settings_view(&self) -> Element<'_, Message> {
+        let appearance = widget::settings::section()
+            .title(fl!("settings-appearance"))
+            .add(
+                widget::settings::item::builder(fl!("setting-theme")).control(widget::dropdown(
+                    vec![fl!("theme-system"), fl!("theme-dark"), fl!("theme-light")],
+                    Some(self.config.app_theme.unwrap_or(0).min(2) as usize),
+                    |theme| Message::Settings(SettingsMessage::AppTheme(theme)),
+                )),
+            );
+        let background = self.background_section();
+        let (min, max, default) = crate::log::MAX_SIZE_MIB;
+        let mib = self.config.log_max_mib.unwrap_or(default).clamp(min, max);
+        let diagnostics = widget::settings::section()
+            .title(fl!("settings-diagnostics"))
+            .add(
+                widget::settings::item::builder(fl!("setting-log-size"))
+                    .description(fl!("setting-log-size-desc"))
+                    .control(widget::spin_button(
+                        fl!("mebibytes", value = mib),
+                        fl!("setting-log-size"),
+                        mib,
+                        1,
+                        min,
+                        max,
+                        |mib| Message::Settings(SettingsMessage::AppLogSize(mib)),
+                    )),
+            );
+        widget::settings::view_column(vec![
+            widget::text::body(fl!("app-settings-hint")).into(),
+            background.into(),
+            appearance.into(),
+            diagnostics.into(),
+        ])
+        .into()
+    }
+
+    /// Account → Global settings: the defaults for every account, desktop
+    /// and saved connection (the app level of ADR 0029's three levels;
+    /// stored as `app_settings`).
+    pub(super) fn global_settings_view(&self) -> Element<'_, Message> {
         let current = self.account_settings(None);
         let toggle = |t: Toggle| -> Element<'_, Message> {
             let (name, description) = toggle_text(t);
@@ -258,44 +301,11 @@ impl AppModel {
                 }))
                 .into()
         };
-        let appearance = widget::settings::section()
-            .title(fl!("settings-appearance"))
-            .add(
-                widget::settings::item::builder(fl!("setting-theme")).control(widget::dropdown(
-                    vec![fl!("theme-system"), fl!("theme-dark"), fl!("theme-light")],
-                    Some(self.config.app_theme.unwrap_or(0).min(2) as usize),
-                    |theme| Message::Settings(SettingsMessage::AppTheme(theme)),
-                )),
-            );
-        let background = self.background_section();
-        let (min, max, default) = crate::log::MAX_SIZE_MIB;
-        let mib = self.config.log_max_mib.unwrap_or(default).clamp(min, max);
-        let diagnostics = widget::settings::section()
-            .title(fl!("settings-diagnostics"))
-            .add(
-                widget::settings::item::builder(fl!("setting-log-size"))
-                    .description(fl!("setting-log-size-desc"))
-                    .control(widget::spin_button(
-                        fl!("mebibytes", value = mib),
-                        fl!("setting-log-size"),
-                        mib,
-                        1,
-                        min,
-                        max,
-                        |mib| Message::Settings(SettingsMessage::AppLogSize(mib)),
-                    )),
-            );
-        // The app's own settings first: at the end of the long list of
-        // connection defaults they were out of sight (owner, 2026-12-05).
         settings_column(
-            open_note(fl!("app-settings-hint"), self.desks.open_count() > 0, false),
-            Some(
-                widget::column::with_capacity(3)
-                    .push(background)
-                    .push(appearance)
-                    .push(diagnostics)
-                    .spacing(cosmic::theme::spacing().space_m)
-                    .into(),
+            open_note(
+                fl!("global-settings-hint"),
+                self.desks.open_count() > 0,
+                false,
             ),
             Page::WithAccount,
             number,
@@ -570,7 +580,7 @@ impl<'a, F: Fn(String) -> String> OverrideRows<'a, F> {
                 }))
                 .into()
         };
-        settings_column(hint, None, page, number, toggle, choice, last)
+        settings_column(hint, page, number, toggle, choice, last)
     }
 }
 
@@ -584,11 +594,10 @@ pub(super) enum Page {
     RemoteApp,
 }
 
-/// A settings page: hint, `first`, the account section (app and account
-/// pages), the connection, display and device sections, then `last`.
+/// A settings page: hint, the account section (global and account pages),
+/// the connection, display and device sections, then `last`.
 fn settings_column<'a>(
     hint: String,
-    first: Option<Element<'a, Message>>,
     page: Page,
     number: impl Fn(Number) -> Element<'a, Message>,
     toggle: impl Fn(Toggle) -> Element<'a, Message>,
@@ -596,7 +605,6 @@ fn settings_column<'a>(
     last: Option<Element<'a, Message>>,
 ) -> Element<'a, Message> {
     let mut column = vec![widget::text::body(hint).into()];
-    column.extend(first);
     if page == Page::WithAccount {
         column.push(
             widget::settings::section()
